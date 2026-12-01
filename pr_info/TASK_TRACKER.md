@@ -27,9 +27,9 @@ This tracks **Feature Implementation** consisting of multiple **Tasks**.
 
 See [step_1.md](./steps/step_1.md)
 
-- [ ] Implementation: tests (`TestGetUtf8Env`, `TestPrepareEnv`, `TestRealGetPythonIsolationEnv`) + fix in `subprocess_runner.py`
-- [ ] Quality checks (pylint, pytest, mypy, ruff) — fix all issues
-- [ ] Commit message prepared
+- [x] Implementation: tests (`TestGetUtf8Env`, `TestPrepareEnv`, `TestRealGetPythonIsolationEnv`) + fix in `subprocess_runner.py`
+- [x] Quality checks (pylint, pytest, mypy, ruff) — fix all issues
+- [x] Commit message prepared
 
 ## Pull Request
 

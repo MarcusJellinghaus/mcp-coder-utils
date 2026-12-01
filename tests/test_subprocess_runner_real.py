@@ -189,6 +189,12 @@ class TestRealGetPythonIsolationEnv:
             os.environ.clear()
             os.environ.update(original_env)
 
+    def test_legacy_fs_encoding_stripped(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Inherited legacy FS encoding var must be removed."""
+        monkeypatch.setenv("PYTHONLEGACYWINDOWSFSENCODING", "utf-8")
+        env = get_python_isolation_env()
+        assert "PYTHONLEGACYWINDOWSFSENCODING" not in env
+
     def test_isolation_keys_present(self) -> None:
         """All Python isolation keys must be set."""
         env = get_python_isolation_env()
