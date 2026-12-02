@@ -9,6 +9,7 @@ from mcp_coder_utils.subprocess_runner import (
     CommandResult,
     check_tool_missing_error,
     format_command,
+    get_utf8_env,
     prepare_env,
     truncate_stderr,
 )
@@ -148,8 +149,35 @@ class TestCommandOptions:
         assert options.input_data == "test input"
 
 
+class TestGetUtf8Env:
+    """Unit tests for get_utf8_env()."""
+
+    @pytest.mark.parametrize("os_name", ["nt", "posix"])
+    def test_legacy_fs_encoding_never_set(
+        self, monkeypatch: pytest.MonkeyPatch, os_name: str
+    ) -> None:
+        """Legacy FS encoding var is stripped on every OS branch; UTF-8 keys stay."""
+        monkeypatch.setenv("PYTHONLEGACYWINDOWSFSENCODING", "utf-8")
+        # Patch only around the call: os.name is process-wide while patched.
+        with patch("mcp_coder_utils.subprocess_runner.os.name", os_name):
+            env = get_utf8_env()
+        assert "PYTHONLEGACYWINDOWSFSENCODING" not in env
+        assert env["PYTHONUTF8"] == "1"
+        assert env["PYTHONIOENCODING"] == "utf-8"
+
+
 class TestPrepareEnv:
     """Unit tests for prepare_env()."""
+
+    @pytest.mark.parametrize(
+        "command", [[sys.executable, "-c", "pass"], ["echo", "hi"]]
+    )
+    def test_legacy_fs_encoding_stripped_from_caller_env(
+        self, command: list[str]
+    ) -> None:
+        """Caller env cannot re-inject the legacy FS encoding var."""
+        env = prepare_env(command, {"PYTHONLEGACYWINDOWSFSENCODING": "utf-8"}, None)
+        assert "PYTHONLEGACYWINDOWSFSENCODING" not in env
 
     def test_python_command_uses_isolation_env(self) -> None:
         """Verify Python commands get isolation env."""

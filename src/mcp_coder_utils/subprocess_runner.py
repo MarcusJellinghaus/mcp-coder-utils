@@ -24,6 +24,10 @@ logger = logging.getLogger(__name__)
 
 MAX_STDERR_IN_ERROR: int = 500
 
+# Any non-empty, non-"0" value disables UTF-8 mode on Windows (fs encoding
+# becomes mbcs). It must never reach a child process.
+_LEGACY_FS_ENCODING_VAR = "PYTHONLEGACYWINDOWSFSENCODING"
+
 __all__ = [
     "CommandResult",
     "CommandOptions",
@@ -169,6 +173,7 @@ def get_python_isolation_env() -> dict[str, str]:
     # Remove MCP-specific variables
     for var in ["MCP_STDIO_TRANSPORT", "MCP_SERVER_NAME", "MCP_CLIENT_PARAMS"]:
         env.pop(var, None)
+    env.pop(_LEGACY_FS_ENCODING_VAR, None)
 
     return env
 
@@ -189,20 +194,16 @@ def get_utf8_env() -> dict[str, str]:
         }
     )
 
-    # On Windows, also set legacy encoding variables
-    if os.name == "nt":
-        env.update(
-            {
-                "PYTHONLEGACYWINDOWSFSENCODING": "utf-8",
-            }
-        )
-    else:
+    if os.name != "nt":
         # On Unix systems, set locale for UTF-8
         env.update(
             {
                 "LC_ALL": "C.UTF-8",
             }
         )
+
+    # PYTHONUTF8=1 alone gives UTF-8 filesystem and locale encoding
+    env.pop(_LEGACY_FS_ENCODING_VAR, None)
 
     return env
 
@@ -215,7 +216,8 @@ def prepare_env(
     """Build a complete environment dict for subprocess execution.
 
     Starts from os.environ, applies Python isolation or UTF-8 settings
-    based on command type, merges caller-provided env on top, then
+    based on command type, merges caller-provided env on top, strips
+    PYTHONLEGACYWINDOWSFSENCODING (it disables UTF-8 mode on Windows), then
     removes any keys listed in env_remove.
 
     Args:
@@ -234,6 +236,9 @@ def prepare_env(
 
     if env:
         result.update(env)
+
+    # Caller env may re-inject it
+    result.pop(_LEGACY_FS_ENCODING_VAR, None)
 
     for key in env_remove or []:
         result.pop(key, None)
