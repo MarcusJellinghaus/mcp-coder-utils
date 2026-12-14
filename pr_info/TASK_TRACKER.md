@@ -37,9 +37,9 @@ This tracks **Feature Implementation** consisting of multiple **Tasks**.
 
 ### Step 3: Rules text — pylint isn't a local gate — [step_3.md](./steps/step_3.md)
 
-- [ ] Implementation: `.claude/CLAUDE.md` check list + **Pylint:** paragraph; `.claude/knowledge_base/python.md` copied from mcp_coder `main`; `docs/architecture/enforcement.md` R0401 phrase; `.claude/skills/rebase/SKILL.md` `run_pylint_check` → `run_ruff_check`
-- [ ] Quality checks — fix all issues
-- [ ] Commit message prepared
+- [x] Implementation: `.claude/CLAUDE.md` check list + **Pylint:** paragraph; `.claude/knowledge_base/python.md` copied from mcp_coder `main`; `docs/architecture/enforcement.md` R0401 phrase; `.claude/skills/rebase/SKILL.md` `run_pylint_check` → `run_ruff_check`
+- [x] Quality checks — fix all issues
+- [x] Commit message prepared
 
 ## Pull Request
 
