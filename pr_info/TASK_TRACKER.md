@@ -25,9 +25,9 @@ This tracks **Feature Implementation** consisting of multiple **Tasks**.
 
 ### Step 1: ruff `PLE`/`PLW`, pylint `W0603` disabled — [step_1.md](./steps/step_1.md)
 
-- [ ] Implementation: `pyproject.toml` ruff `select` gains `PLE`, `PLW` (replacing `PLW1510`, `PLE2502`); pylint disables `W0603`; resolve any ruff `PLE`/`PLW` hits
-- [ ] Quality checks — fix all issues
-- [ ] Commit message prepared
+- [x] Implementation: `pyproject.toml` ruff `select` gains `PLE`, `PLW` (replacing `PLW1510`, `PLE2502`); pylint disables `W0603`; resolve any ruff `PLE`/`PLW` hits
+- [x] Quality checks — fix all issues
+- [x] Commit message prepared
 
 ### Step 2: CI pylint with `--jobs 0` — [step_2.md](./steps/step_2.md)
 
