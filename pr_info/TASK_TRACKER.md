@@ -25,9 +25,9 @@ This tracks **Feature Implementation** consisting of multiple **Tasks**.
 
 ### Step 1: UTC `timestamp` key on the JSON file sink — [step_1.md](./steps/step_1.md)
 
-- [ ] Implementation: test `test_file_sink_writes_utc_timestamp` + `timestamp=True` on the file sink's `JsonFormatter` in `setup_logging`
-- [ ] Quality checks — fix all issues
-- [ ] Commit message prepared
+- [x] Implementation: test `test_file_sink_writes_utc_timestamp` + `timestamp=True` on the file sink's `JsonFormatter` in `setup_logging`
+- [x] Quality checks — fix all issues
+- [x] Commit message prepared
 
 ## Pull Request
 
