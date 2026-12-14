@@ -23,6 +23,13 @@ This tracks **Feature Implementation** consisting of multiple **Tasks**.
 
 ## Tasks
 
-<!-- Tasks populated from pr_info/steps/ by prepare_task_tracker -->
+### Step 1: UTC `timestamp` key on the JSON file sink — [step_1.md](./steps/step_1.md)
+
+- [ ] Implementation: test `test_file_sink_writes_utc_timestamp` + `timestamp=True` on the file sink's `JsonFormatter` in `setup_logging`
+- [ ] Quality checks — fix all issues
+- [ ] Commit message prepared
 
 ## Pull Request
+
+- [ ] PR review: review the full branch diff against `main`
+- [ ] PR summary prepared
