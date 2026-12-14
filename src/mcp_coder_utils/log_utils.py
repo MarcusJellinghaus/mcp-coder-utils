@@ -250,9 +250,10 @@ def setup_logging(
         json_handler = logging.FileHandler(log_file)
         json_handler.setLevel(numeric_level)
 
-        # This formatter ensures timestamp and level are included as separate fields in JSON
+        # JSON lines; "timestamp" is aware UTC ISO 8601 (asctime stays for existing readers).
         json_formatter = JsonFormatter(
-            fmt="%(asctime)s %(levelname)s %(name)s %(message)s %(module)s %(funcName)s %(lineno)d"
+            fmt="%(asctime)s %(levelname)s %(name)s %(message)s %(module)s %(funcName)s %(lineno)d",
+            timestamp=True,
         )
         json_handler.setFormatter(json_formatter)
         setattr(json_handler, _HANDLER_MARKER, True)

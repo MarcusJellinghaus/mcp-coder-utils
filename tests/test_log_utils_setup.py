@@ -1,6 +1,8 @@
 import io
+import json
 import logging
 from collections.abc import Callable, Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -158,6 +160,40 @@ class TestSetupLogging:
                 break
 
         assert our_file_handler is not None, "Our specific file handler should exist"
+
+    def test_file_sink_writes_utc_timestamp(
+        self, clean_root_logger: Callable[[], logging.Logger], tmp_path: Path
+    ) -> None:
+        """The JSON file sink adds an aware UTC ISO 'timestamp' after the existing keys."""
+        root_logger = clean_root_logger()
+        log_file = tmp_path / "logs" / "test.log"
+        setup_logging("INFO", str(log_file))
+
+        before = datetime.now(UTC)
+        logging.getLogger("ts_probe").info("hello")
+        after = datetime.now(UTC)
+
+        for handler in root_logger.handlers:
+            handler.close()
+
+        # INFO level -> exactly one line (setup_logging's own line is DEBUG).
+        record = json.loads(log_file.read_text(encoding="utf-8"))
+
+        assert list(record) == [
+            "asctime",
+            "levelname",
+            "name",
+            "message",
+            "module",
+            "funcName",
+            "lineno",
+            "timestamp",
+        ]
+        ts = datetime.fromisoformat(record["timestamp"])
+        assert ts.utcoffset() == timedelta(0)
+        # fromtimestamp rounds to the µs; now() floors.
+        slack = timedelta(milliseconds=1)
+        assert before - slack <= ts <= after + slack
 
     def test_invalid_log_level(self) -> None:
         """Test that an invalid log level raises a ValueError."""
