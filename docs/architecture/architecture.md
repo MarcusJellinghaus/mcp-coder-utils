@@ -64,6 +64,7 @@ src/mcp_coder_utils/
     tool_spec.py
     tool_verify.py
     toolkit.py
+    toolkit_contract.py
     user_app_data.py
     verify_render.py
     fs/

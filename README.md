@@ -27,6 +27,7 @@ pip install mcp-coder-utils
 | `fs` | Read a file as UTF-8 with a latin-1 fallback; count line endings, pick the dominant one and write UTF-8 text with a chosen ending; check that a path stays within a root (`read_file`, `normalize_line_endings`, `count_line_endings`, `dominant_newline`, `write_text`, `check_path_within`, `normalize_path`). |
 | `user_app_data` | Per-user data directory, `~/.<app_name>/` (`get_user_app_data_dir`). |
 | `toolkit` | Contract between mcp-coder and its toolkits; see [Toolkit interface](#toolkit-interface). |
+| `toolkit_contract` | Check a toolkit against the toolkit contract on a sample project (`check_toolkit`); see [Toolkit interface](#toolkit-interface). |
 | `tool_spec` | Tools as plain data, shared by MCP and non-MCP consumers; see [Tool contract](#tool-contract). |
 | `tool_provider` | Contract for tool packages loaded as plugins; see [Toolset providers](#toolset-providers). |
 | `tool_verify` | `VerifyItem` / `VerifyStatus`, the check rows returned by `verify` in toolkits and toolset providers. |

@@ -15,6 +15,7 @@
 #   subprocess_runner    -> subprocess_helpers
 #   tool_provider        -> tool_spec, tool_verify
 #   toolkit              -> tool_verify
+#   toolkit_contract     -> toolkit, tool_verify
 # All other modules are standalone. There is no stack to enforce;
 # depends_on already says everything.
 # =============================================================================
@@ -84,6 +85,14 @@ path = "mcp_coder_utils.toolkit"
 # Toolkit contract (base class + result types). Re-exports VerifyItem and
 # VerifyStatus from tool_verify.
 depends_on = [
+    { path = "mcp_coder_utils.tool_verify" },
+]
+
+[[modules]]
+path = "mcp_coder_utils.toolkit_contract"
+# Contract test for toolkits (check_toolkit). No pytest import.
+depends_on = [
+    { path = "mcp_coder_utils.toolkit" },
     { path = "mcp_coder_utils.tool_verify" },
 ]
 
