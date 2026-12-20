@@ -61,12 +61,18 @@ return problems
 
 ```
 not ToolkitInfo -> "describe: returned <type>, expected ToolkitInfo"; return {}
-actions not a non-empty dict -> "describe: actions must be a non-empty dict"; return {}
-valid = {name: depths for well-formed entries (str name, non-empty list of str)}; each other entry -> "describe: action ..."
-try dataclasses.replace(info) except Exception -> "describe: invalid params_schema: <msg>"
-llm_permissions not a dict -> problem; else for each action/depth/grants: undeclared action or depth, or grants not a list of str -> "describe: llm_permissions ..."
+actions not a non-empty dict -> "describe: actions must be a non-empty dict"; valid = {}   (no early return)
+else valid = {name: depths for well-formed entries (str name, non-empty list of str)}; each other entry -> "describe: action ..."
+try dataclasses.replace(info) except Exception -> "describe: invalid params_schema: <msg>"   (always runs)
+llm_permissions not a dict -> "describe: llm_permissions must be a dict"
+else for each action, per_action:
+    per_action not a dict -> "describe: llm_permissions[<action>] must be a dict"; do not walk into it
+    else for each depth, grants: grants not a list of str -> "describe: llm_permissions ..."
+         if valid: undeclared action or depth (against valid) -> "describe: llm_permissions ..."
 return valid
 ```
+
+A bad `actions` value does not stop the `params_schema` check or the `llm_permissions` shape checks. Only the "undeclared action or depth" check needs declared actions, so it is skipped when `valid` is empty; that is intended. `_check_info` never raises on a malformed `ToolkitInfo`, so `check_toolkit` always returns `list[str]`.
 
 The request is `ActionRequest(action=action, depth=depth, project_dir=project_dir, params={})`.
 
@@ -97,9 +103,11 @@ The request is `ActionRequest(action=action, depth=depth, project_dir=project_di
 | schema_invalid | describe | valid info, then `info.params_schema = {"type": 5}` | `describe:` |
 | perms_undeclared | describe | `llm_permissions={"lint": {"quick": []}}` | `describe:` |
 | perms_not_str | describe | `llm_permissions={"test": {"quick": [1]}}` | `describe:` |
+| perms_not_dict | describe | `llm_permissions={"test": ["x"]}` | `describe:` |
 | run_raises | run | raises | `run test@quick raised` |
 | run_wrong_type | run | returns `"x"` | `run test@quick:` |
 | run_status_ok | run | `ActionResult(status="ok", summary="s")` | `run test@quick:` |
+| run_findings_emptied | run | `_result("a")` with `.findings = []` set after construction (status/findings mismatch) | `run test@quick:` |
 | key_empty | run | `_result("")` | `keys:` |
 | keys_differ | run | returns `_result("a")`, then `_result("b")` | `keys:` |
 | fix_text_empty | run | `_result("a", fix_text=" ")` | `fix_text:` |
