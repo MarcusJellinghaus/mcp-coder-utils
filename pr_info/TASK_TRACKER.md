@@ -23,6 +23,13 @@ This tracks **Feature Implementation** consisting of multiple **Tasks**.
 
 ## Tasks
 
-<!-- Tasks populated from pr_info/steps/ by prepare_task_tracker -->
+### Step 1: `check_toolkit` with tests, tach declaration and docs — [step_1.md](./steps/step_1.md)
+
+- [ ] Implementation: `tests/test_toolkit_contract.py`, `src/mcp_coder_utils/toolkit_contract.py`, `tach.toml`, docs (`enforcement.md`, `architecture.md`, `README.md`, `toolkit-interface.md`)
+- [ ] Quality checks — fix all issues
+- [ ] Commit message prepared
 
 ## Pull Request
+
+- [ ] PR review: review the full branch diff against `main`
+- [ ] PR summary prepared
