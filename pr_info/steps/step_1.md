@@ -35,7 +35,7 @@ The docstrings must follow Google style with a `Returns:` section, as for the re
 
 ## HOW
 
-- Imports: `dataclasses`, `functools.partial`, `typing.get_args`, `collections.abc.Callable`, `pathlib.Path`. From `mcp_coder_utils.toolkit`: `ActionRequest`, `ActionResult`, `Toolkit`, `ToolkitInfo`. From `mcp_coder_utils.tool_verify`: `VerifyItem`, `VerifyStatus`. **No pytest import.**
+- Imports: `dataclasses`, `functools.partial`, `typing.get_args`, `collections.abc.Callable`, `pathlib.Path`. From `mcp_coder_utils.toolkit`: `ActionRequest`, `ActionResult`, `Finding`, `Toolkit`, `ToolkitInfo`. From `mcp_coder_utils.tool_verify`: `VerifyItem`, `VerifyStatus`. **No pytest import.**
 - Use `functools.partial` rather than lambdas inside loops (ruff B023).
 - The broad `except Exception` in `_call` and around `dataclasses.replace` is intentional (pylint W0718 is already disabled project-wide).
 - `toolkit.py` is not touched and must not import `toolkit_contract`.
@@ -49,7 +49,12 @@ actions = {} if info is _RAISED else _check_info(info, problems)
 if depth not in actions.get(action, []): problems += f"run {failing_request}: not declared"
 else: for n in 1, 2: result = _call(f"run {req}", partial(toolkit.run, request), problems)
       -> not ActionResult / status != "findings" / no findings -> "run {req}: run {n} ..."
-      -> else: empty key -> "keys: ..."; blank fix_text -> "fix_text: ..."; collect key set
+      -> else: for i, f in enumerate(findings):
+                 f not a Finding -> "run {req}: findings[{i}] is not a Finding"; skip this item
+                 f.key not a str -> "keys: ..."; skip this item
+                 empty key -> "keys: ..."; else add the key to this run's key set
+               fix_text not a str -> "fix_text: ..."; elif blank (strip) -> "fix_text: ..."
+               any item skipped -> drop this run's key set (no key-set comparison)
       both key sets collected and unequal -> "keys: runs differ — only in run 1: [...]; only in run 2: [...]"
 for target in [None, *actions]: items = _call(f"verify({target})", partial(toolkit.verify, project_dir, target), problems)
       -> not a list, or an item that is not a VerifyItem / has an empty name / has a status not in get_args(VerifyStatus) -> "verify({target}): ..."
@@ -111,6 +116,9 @@ The request is `ActionRequest(action=action, depth=depth, project_dir=project_di
 | key_empty | run | `_result("")` | `keys:` |
 | keys_differ | run | returns `_result("a")`, then `_result("b")` | `keys:` |
 | fix_text_empty | run | `_result("a", fix_text=" ")` | `fix_text:` |
+| finding_wrong_type | run | `_result("a")` with `.findings = ["x"]` set after construction | `run test@quick: findings[0] is not a Finding` |
+| key_not_str | run | `_result("a")` with `.findings = [Finding(key=1, message="m")]` (`# type: ignore[arg-type]`) | `keys:` |
+| fix_text_not_str | run | `_result("a")` with `.fix_text = None` set after construction | `fix_text:` |
 | verify_raises_for_action | verify | raises only when `action == "check"` | `verify(check) raised` |
 | verify_wrong_type | verify | returns `"x"` | `verify(None):` |
 | verify_item_no_name | verify | `[VerifyItem("", "ok")]` | `verify(None):` |
