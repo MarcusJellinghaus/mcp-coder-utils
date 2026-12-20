@@ -19,3 +19,20 @@ tasks
 applied
 applied
 applied
+
+## Round 2 — 2026-12-20
+
+**Findings**:
+
+src/mcp_coder_utils/toolkit_contract.py:215 — low — `valid and perm_action not in valid` compares against well-formed actions only. A declared action with malformed depths (e.g. `actions={"test": []}`) that has `llm_permissions` entries therefore also gets "describe: llm_permissions['test']: action not declared". The action is declared, so this second problem names the wrong rule. Compare against `info.actions` keys for the "declared" test, and keep `valid` for the depth check.
+
+**Decisions**:
+
+tasks
+
+- At src/mcp_coder_utils/toolkit_contract.py:215, decide whether an `llm_permissions` action is declared by checking the `info.actions` keys instead of `valid`. Keep using `valid` for the depth check only. Then a declared action with malformed depths, such as `actions={"test": []}`, no longer also gets the extra 'action not declared' problem. Add a test row in tests/test_toolkit_contract.py for this case. It should assert that the malformed-depths problem is reported and that no 'llm_permissions['test']: action not declared' problem appears.
+
+**Changes**:
+
+applied
+applied
