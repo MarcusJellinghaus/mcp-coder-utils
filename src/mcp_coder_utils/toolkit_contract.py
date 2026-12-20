@@ -211,8 +211,9 @@ def _check_info(info: object, problems: list[str]) -> dict[str, list[str]]:
     if not isinstance(perms, dict):
         problems.append("describe: llm_permissions must be a dict")
         return valid
+    declared = info.actions if isinstance(info.actions, dict) else {}
     for perm_action, per_action in perms.items():
-        if valid and perm_action not in valid:
+        if declared and perm_action not in declared:
             problems.append(
                 f"describe: llm_permissions[{perm_action!r}]: action not declared"
             )

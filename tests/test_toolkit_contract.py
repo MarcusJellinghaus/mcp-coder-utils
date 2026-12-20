@@ -99,6 +99,21 @@ def test_custom_failing_request_is_run(
     assert all(p.startswith("run check@quick:") for p in problems), problems
 
 
+def test_malformed_action_with_permissions_is_still_declared(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test that a declared action with malformed depths is not 'not declared'."""
+    fake = _Fake()
+    monkeypatch.setattr(fake, "describe", lambda: _info(actions={"test": []}))
+    problems = check_toolkit(fake, tmp_path)
+    assert "describe: action 'test' must map to a non-empty list of str" in problems, (
+        problems
+    )
+    assert not any(
+        "llm_permissions['test']: action not declared" in p for p in problems
+    )
+
+
 # Replacement factories: each returns a fresh replacement per test run.
 
 
