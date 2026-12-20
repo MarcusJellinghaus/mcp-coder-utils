@@ -85,6 +85,54 @@ Missing and empty fragments:
 
 When the caller uses a `fix.*` fragment, it appends `fix_text` after the fragment under a heading of its own. Fragments carry no placeholder.
 
+## Contract test
+
+A toolkit repo checks its toolkit against this contract with one test:
+
+```python
+from mcp_coder_utils.toolkit_contract import check_toolkit
+
+def check_toolkit(
+    toolkit: Toolkit, project_dir: Path, *, failing_request: str = "test@quick"
+) -> list[str]: ...
+```
+
+It returns the broken rules, in check order; `[]` means the toolkit conforms. An exception raised by the toolkit becomes the problem `"<method> raised: <Type>: <msg>"` and never escapes. Each problem starts with its rule id:
+
+| Rule id | Check |
+|---------|-------|
+| `describe` | Returns a `ToolkitInfo`. `actions` is a non-empty dict of `str` → non-empty list of `str`. `params_schema` is still valid (meta-schema plus closed object). `llm_permissions` keys are declared actions and depths, and each value is a list of `str`. |
+| `run <request>` | `failing_request` is declared. Each of two runs returns an `ActionResult` with status `findings` and at least one finding. |
+| `keys:` | Every finding key is non-empty. Both runs give equal key sets. |
+| `fix_text:` | Non-empty (not whitespace only) in each run. |
+| `verify(<action>)` | Called with `None` and with each declared action. Returns a `list` of `VerifyItem`, each with a non-empty `name` and a valid status. Warning and error items are not problems. |
+| `prompt_fragments` | Returns a `dict[str, str]`. No key is required. |
+
+The sample project needs one test that fails, so `failing_request` reports findings:
+
+```python
+from pathlib import Path
+
+from mcp_coder_utils.toolkit_contract import check_toolkit
+from mcp_tools_py.toolkit import PythonToolkit
+
+SAMPLE = '''
+def test_passes():
+    assert True
+
+def test_fails():
+    assert False
+'''
+
+def test_python_toolkit_meets_contract(tmp_path: Path) -> None:
+    (tmp_path / "test_sample.py").write_text(SAMPLE)
+    assert check_toolkit(PythonToolkit(), tmp_path) == []
+```
+
+- Pass a throwaway copy such as `tmp_path`: runs write into `project_dir`. A failing sample test checked into the toolkit repo's own `tests/` would be collected by its own suite.
+- A toolkit that needs its config section gets it in the constructor, e.g. `CommandToolkit(<section>)`.
+- Not checked: passing tests in the sample (they are only there for realism), every declared `action@depth` (only `failing_request` runs, twice), line numbers in keys.
+
 ## Versioning
 
-There is no `api_version`; toolkits pin `mcp-coder-utils`. A contract-breaking change requires a major release here and coordinated version bumps in the toolkit repos.
+There is no `api_version`. Toolkits depend on `mcp-coder-utils` unpinned, installed from GitHub HEAD, so they pick up every change here at once. A contract-breaking change requires a major release here and coordinated changes in the toolkit repos.

@@ -25,9 +25,9 @@ This tracks **Feature Implementation** consisting of multiple **Tasks**.
 
 ### Step 1: `check_toolkit` with tests, tach declaration and docs — [step_1.md](./steps/step_1.md)
 
-- [ ] Implementation: `tests/test_toolkit_contract.py`, `src/mcp_coder_utils/toolkit_contract.py`, `tach.toml`, docs (`enforcement.md`, `architecture.md`, `README.md`, `toolkit-interface.md`)
-- [ ] Quality checks — fix all issues
-- [ ] Commit message prepared
+- [x] Implementation: `tests/test_toolkit_contract.py`, `src/mcp_coder_utils/toolkit_contract.py`, `tach.toml`, docs (`enforcement.md`, `architecture.md`, `README.md`, `toolkit-interface.md`)
+- [x] Quality checks — fix all issues
+- [x] Commit message prepared
 
 ## Pull Request
 
