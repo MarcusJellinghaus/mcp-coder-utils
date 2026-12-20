@@ -22,3 +22,20 @@ applied
 applied
 applied
 applied
+
+## Round 2 — 2026-12-20
+
+**Findings**:
+
+`pr_info/steps/step_1.md:52` — low — The `run` checks read `f.key` for each item in `findings`, build a set of the keys and call `.strip()` on `fix_text`, but the plan never checks those values' types first. `ActionResult` is mutable and `Finding` does no type checking, so a non-`Finding` item, an unhashable key or a non-`str` `fix_text` raises AttributeError or TypeError inside `check_toolkit`. That exception escapes, which breaks the "always returns `list[str]`" promise (`summary.md:18`, `step_1.md:75`). Fix: report a non-`Finding` item, a non-`str` key or a non-`str` `fix_text` as a `run <request>:`, `keys:` or `fix_text:` problem before using the value.
+
+**Decisions**:
+
+tasks
+
+- In pr_info/steps/step_1.md (around line 52), add type guards to the `run` checks so that `check_toolkit` never raises. Check each item before reading `f.key`, building the key set or calling `.strip()` on `fix_text`. Report an item that is not a `Finding` as `run <request>: findings[<i>] is not a Finding`. Report a key that is not a `str` as a `keys:` problem, and a `fix_text` that is not a `str` as a `fix_text:` problem. Skip further checks on that item. Add one test row for each of these three cases.
+
+**Changes**:
+
+applied
+applied
