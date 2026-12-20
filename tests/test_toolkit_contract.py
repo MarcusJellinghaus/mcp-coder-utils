@@ -82,6 +82,23 @@ def test_undeclared_failing_request(tmp_path: Path) -> None:
     assert problems == ["run test@full: not declared"]
 
 
+def test_custom_failing_request_is_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test that a declared custom failing request is the one that runs."""
+
+    def run(request: ActionRequest) -> ActionResult:
+        if (request.action, request.depth) == ("check", "quick"):
+            return ActionResult(status="ok", summary="s")
+        return _result("t::a")
+
+    fake = _Fake()
+    monkeypatch.setattr(fake, "run", run)
+    problems = check_toolkit(fake, tmp_path, failing_request="check@quick")
+    assert len(problems) == 2, problems
+    assert all(p.startswith("run check@quick:") for p in problems), problems
+
+
 # Replacement factories: each returns a fresh replacement per test run.
 
 
@@ -196,6 +213,12 @@ def _verify_raises_for_check() -> Callable[..., object]:
             _returns_built(lambda: _info(llm_permissions={"lint": {"quick": []}})),
             "describe:",
             id="perms_undeclared",
+        ),
+        pytest.param(
+            "describe",
+            _returns_built(lambda: _info(llm_permissions={"test": {"full": []}})),
+            "describe: llm_permissions['test']['full']: depth not declared",
+            id="perms_depth_undeclared",
         ),
         pytest.param(
             "describe",
