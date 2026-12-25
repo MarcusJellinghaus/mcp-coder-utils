@@ -1,11 +1,20 @@
 name: Python CI
 
+# Dispatch with lowest-deps: true → the same jobs with the libraries at their
+# pyproject.toml minimums (lowest-direct); the usual install then adds the
+# tools at current versions without touching those libraries.
+
 on:
   push:
     branches: [ "**" ]
   pull_request:
     branches: [ "**" ]
   workflow_dispatch:
+    inputs:
+      lowest-deps:
+        description: 'Install libraries at their declared minimums (checks the pyproject.toml floors)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -89,8 +98,13 @@ jobs:
       # --no-sources: mcp-tools-py's [tool.uv.sources] pins mcp-coder-utils to
       # git, which conflicts with the local checkout installed here.
       - name: Install dependencies
+        env:
+          LOWEST_DEPS: ${{ inputs.lowest-deps }}
         run: |
           mapfile -t SPECS < <(python tools/read_github_deps.py --specs)
+          if [ "$LOWEST_DEPS" = "true" ]; then
+            uv pip install --system --no-sources --resolution lowest-direct "${SPECS[@]}" "."
+          fi
           uv pip install --system --no-sources "${SPECS[@]}" "${{ matrix.check.install || '.[dev]' }}"
 
       - name: Environment info
@@ -125,8 +139,13 @@ jobs:
       # --no-sources: mcp-tools-py's [tool.uv.sources] pins mcp-coder-utils to
       # git, which conflicts with the local checkout installed here.
       - name: Install dependencies
+        env:
+          LOWEST_DEPS: ${{ inputs.lowest-deps }}
         run: |
           mapfile -t SPECS < <(python tools/read_github_deps.py --specs)
+          if [ "$LOWEST_DEPS" = "true" ]; then
+            uv pip install --system --no-sources --resolution lowest-direct "${SPECS[@]}" "."
+          fi
           uv pip install --system --no-sources "${SPECS[@]}" ".[dev]"
 
       - name: Run unit-tests
@@ -235,8 +254,13 @@ jobs:
       # --no-sources: mcp-tools-py's [tool.uv.sources] pins mcp-coder-utils to
       # git, which conflicts with the local checkout installed here.
       - name: Install dependencies
+        env:
+          LOWEST_DEPS: ${{ inputs.lowest-deps }}
         run: |
           mapfile -t SPECS < <(python tools/read_github_deps.py --specs)
+          if [ "$LOWEST_DEPS" = "true" ]; then
+            uv pip install --system --no-sources --resolution lowest-direct "${SPECS[@]}" "."
+          fi
           uv pip install --system --no-sources "${SPECS[@]}" "${{ matrix.check.install || '.[dev]' }}"
 
       - name: Environment info

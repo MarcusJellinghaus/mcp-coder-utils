@@ -18,6 +18,11 @@ classifiers = [
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3.11",
 ]
+# Version rules for runtime dependencies and the user-facing extras:
+# - Raise a minimum only for a feature this repo uses or a security fix
+#   (Dependabot alerts), with a one-line reason next to it.
+# - No upper limits, except for a known break (with a comment).
+# Check the minimums: Actions -> Python CI -> Run workflow -> lowest-deps: true.
 dependencies = [
     "structlog>=23.2.0",
     "python-json-logger>=3.3.0",
