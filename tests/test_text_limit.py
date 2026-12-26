@@ -130,13 +130,14 @@ def test_shortened_line_with_hint_over_max_lines_stays_within() -> None:
 
 
 def test_large_input_is_fast() -> None:
-    """100,000 lines of 200 chars: omitted chars are not recounted per dropped line."""
-    text = "\n".join("w" * 200 for _ in range(100_000))
+    """200,000 lines of 200 chars: omitted chars are not recounted per dropped line."""
+    text = "\n".join("w" * 200 for _ in range(200_000))
 
     start = time.perf_counter()
-    result = bound_text(text, 400, 24_000, line_chars=LINE_CHARS, hint="h")
+    result = bound_text(text, 1_000, 24_000, line_chars=LINE_CHARS, hint="h")
     elapsed = time.perf_counter() - start
 
     assert len(result) <= 24_000
-    # About 0.1 s; recounting the omitted lines per dropped line took over 1 s.
-    assert elapsed < 1.0
+    # About 0.15 s; recounting the omitted lines per dropped line took about
+    # 13 s. The loose bound tolerates a busy agent and still catches that.
+    assert elapsed < 5.0
