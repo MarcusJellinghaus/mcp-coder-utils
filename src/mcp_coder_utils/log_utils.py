@@ -14,6 +14,7 @@ import structlog
 from pythonjsonlogger.json import JsonFormatter
 
 from mcp_coder_utils.redaction import RedactableDict, redact_for_logging
+from mcp_coder_utils.tool_wrapper import ToolFailure
 
 __all__ = [
     "OUTPUT",
@@ -483,6 +484,29 @@ def log_function_call(
             line_no: int,
         ) -> None:
             elapsed_ms = round((time.time() - start_time) * 1000, 2)
+
+            # A ToolFailure carries a message meant for the caller: an expected
+            # outcome, logged in one WARNING line without traceback.
+            if isinstance(error, ToolFailure):
+                if has_structured:
+                    structlogger = structlog.get_logger(module_name)
+                    structlogger.warning(
+                        "Function failed",
+                        function=func_name,
+                        execution_time_ms=elapsed_ms,
+                        error_type=type(error).__name__,
+                        error_message=str(error),
+                        module=module_name,
+                        lineno=line_no,
+                    )
+                func_logger.warning(
+                    "%s FAILED: %s: %s (%sms)",
+                    func_name,
+                    type(error).__name__,
+                    str(error),
+                    elapsed_ms,
+                )
+                return
 
             if has_structured:
                 structlogger = structlog.get_logger(module_name)

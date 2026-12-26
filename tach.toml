@@ -10,7 +10,7 @@
 #   src/ (tests/ is not covered — see source_roots below).
 #
 # No layers. The only dependencies between modules are:
-#   log_utils            -> redaction
+#   log_utils            -> redaction, tool_wrapper
 #   subprocess_streaming -> subprocess_runner, subprocess_helpers
 #   subprocess_runner    -> subprocess_helpers
 #   tool_provider        -> tool_spec, tool_verify
@@ -57,6 +57,7 @@ path = "mcp_coder_utils.log_utils"
 # Logging setup and structured log helpers; redacts payloads before emitting.
 depends_on = [
     { path = "mcp_coder_utils.redaction" },
+    { path = "mcp_coder_utils.tool_wrapper" },
 ]
 
 [[modules]]

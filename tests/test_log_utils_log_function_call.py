@@ -1,11 +1,17 @@
 import json
 import logging
+from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from mcp_coder_utils.log_utils import log_function_call
+from mcp_coder_utils.tool_wrapper import ToolFailure
+
+
+class _NotFound(ToolFailure):
+    """Subclass of ToolFailure, as consumers define them."""
 
 
 class TestLogFunctionCall:
@@ -513,3 +519,123 @@ class TestLogFunctionCallAsync:
             first_call = mock_logger.debug.call_args_list[0]
             log_params = first_call[0][2]
             assert "self" not in log_params
+
+
+def _decorator_records(
+    caplog: pytest.LogCaptureFixture, level: int
+) -> list[logging.LogRecord]:
+    """Records the decorator logged for a function of this test module."""
+    return [r for r in caplog.records if r.name == __name__ and r.levelno == level]
+
+
+@pytest.fixture
+def mock_structlog() -> Iterator[MagicMock]:
+    """Patch structlog in log_utils.
+
+    pytest's logging plugin puts a FileHandler on the root logger, so the
+    decorator always takes its structlog branch under pytest. Whether that
+    branch emits stdlib records depends on structlog's global configuration,
+    which other tests may change. The mock keeps the caplog counts exact.
+    """
+    with patch("mcp_coder_utils.log_utils.structlog") as mocked:
+        yield mocked
+
+
+class TestLogFunctionCallToolFailure:
+    """A ToolFailure is logged in one WARNING line without traceback."""
+
+    @pytest.mark.parametrize("error_class", [ToolFailure, _NotFound])
+    @pytest.mark.usefixtures("mock_structlog")
+    def test_sync_tool_failure_logged_as_warning_without_traceback(
+        self, caplog: pytest.LogCaptureFixture, error_class: type[ToolFailure]
+    ) -> None:
+        error = error_class("not found")
+
+        @log_function_call
+        def failing() -> None:
+            raise error
+
+        with caplog.at_level(logging.DEBUG, logger=__name__):
+            with pytest.raises(error_class) as exc_info:
+                failing()
+
+        assert exc_info.value is error
+        warnings = _decorator_records(caplog, logging.WARNING)
+        assert len(warnings) == 1
+        assert warnings[0].exc_info is None
+        assert "failing FAILED" in warnings[0].getMessage()
+        assert "not found" in warnings[0].getMessage()
+        assert _decorator_records(caplog, logging.ERROR) == []
+
+    @pytest.mark.parametrize("error_class", [ToolFailure, _NotFound])
+    @pytest.mark.usefixtures("mock_structlog")
+    async def test_async_tool_failure_logged_as_warning_without_traceback(
+        self, caplog: pytest.LogCaptureFixture, error_class: type[ToolFailure]
+    ) -> None:
+        error = error_class("not found")
+
+        @log_function_call
+        async def failing() -> None:
+            raise error
+
+        with caplog.at_level(logging.DEBUG, logger=__name__):
+            with pytest.raises(error_class) as exc_info:
+                await failing()
+
+        assert exc_info.value is error
+        warnings = _decorator_records(caplog, logging.WARNING)
+        assert len(warnings) == 1
+        assert warnings[0].exc_info is None
+        assert _decorator_records(caplog, logging.ERROR) == []
+
+    def test_structlog_tool_failure_logged_as_warning_without_exc_info(
+        self, tmp_path: Path
+    ) -> None:
+        file_handler = logging.FileHandler(tmp_path / "log.json")
+        root_logger = logging.getLogger()
+        root_logger.addHandler(file_handler)
+        try:
+            with patch("mcp_coder_utils.log_utils.structlog") as mock_structlog:
+                mock_structlogger = mock_structlog.get_logger.return_value
+
+                @log_function_call
+                def failing() -> None:
+                    raise ToolFailure("not found")
+
+                with pytest.raises(ToolFailure):
+                    failing()
+
+                assert mock_structlogger.warning.call_count == 1
+                kwargs = mock_structlogger.warning.call_args.kwargs
+                assert "exc_info" not in kwargs
+                assert kwargs["error_type"] == "ToolFailure"
+                assert kwargs["error_message"] == "not found"
+                mock_structlogger.error.assert_not_called()
+        finally:
+            root_logger.removeHandler(file_handler)
+            file_handler.close()
+
+    @pytest.mark.parametrize("use_async", [False, True])
+    @pytest.mark.usefixtures("mock_structlog")
+    async def test_other_exception_still_logged_as_error_with_traceback(
+        self, caplog: pytest.LogCaptureFixture, use_async: bool
+    ) -> None:
+        @log_function_call
+        def failing_sync() -> None:
+            raise RuntimeError("boom")
+
+        @log_function_call
+        async def failing_async() -> None:
+            raise RuntimeError("boom")
+
+        with caplog.at_level(logging.DEBUG, logger=__name__):
+            with pytest.raises(RuntimeError):
+                if use_async:
+                    await failing_async()
+                else:
+                    failing_sync()
+
+        errors = _decorator_records(caplog, logging.ERROR)
+        assert len(errors) == 1
+        assert errors[0].exc_info is not None
+        assert _decorator_records(caplog, logging.WARNING) == []
