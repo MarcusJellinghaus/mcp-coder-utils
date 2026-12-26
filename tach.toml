@@ -10,7 +10,7 @@
 #   src/ (tests/ is not covered — see source_roots below).
 #
 # No layers. The only dependencies between modules are:
-#   log_utils            -> redaction
+#   log_utils            -> redaction, tool_wrapper
 #   subprocess_streaming -> subprocess_runner, subprocess_helpers
 #   subprocess_runner    -> subprocess_helpers
 #   tool_provider        -> tool_spec, tool_verify
@@ -57,6 +57,7 @@ path = "mcp_coder_utils.log_utils"
 # Logging setup and structured log helpers; redacts payloads before emitting.
 depends_on = [
     { path = "mcp_coder_utils.redaction" },
+    { path = "mcp_coder_utils.tool_wrapper" },
 ]
 
 [[modules]]
@@ -113,6 +114,17 @@ depends_on = [
 [[modules]]
 path = "mcp_coder_utils.tool_verify"
 # Verification result type (VerifyItem, VerifyStatus). Stdlib only; no jsonschema.
+depends_on = []
+
+[[modules]]
+path = "mcp_coder_utils.text_limit"
+# Bound text to line and character limits (bound_text). Stdlib only.
+depends_on = []
+
+[[modules]]
+path = "mcp_coder_utils.tool_wrapper"
+# ToolFailure and wrap_tool for MCP servers; no mcp import, the server passes
+# its error class. Stdlib only.
 depends_on = []
 
 [[modules]]

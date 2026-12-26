@@ -21,6 +21,17 @@
 - There is no async flag: consumers check `inspect.iscoroutinefunction(spec.fn)`.
 - `ToolCollector.add` raises `ValueError` on a duplicate name.
 
+## Failures and the tool wrapper
+
+Tool functions raise `mcp_coder_utils.tool_wrapper.ToolFailure` (or a subclass) for failures the caller should read; they need no `mcp` import. The server registers each tool through `wrap_tool(fn, *, error_class, ...)`, passing its own error class (FastMCP: `ToolError`):
+
+- `ToolFailure` and the types in `expected` → `raise error_class(message) from exc`.
+- Any other exception passes through unchanged.
+- A `str` result goes through `limit_text` when given (e.g. `partial(bound_text, ...)` from `text_limit`); any other result passes through.
+- `max_error_chars` cuts the failure message; `log_traceback=True` adds the traceback to the ERROR record of an unexpected exception.
+- Both limits are off unless given.
+- Each call is logged with the tool name, outcome, duration and exception type — never parameters or messages.
+
 ## Example
 
 ```python
@@ -46,8 +57,15 @@ collector = ToolCollector()
 register(collector)
 
 # MCP consumer (FastMCP)
+from mcp.server.fastmcp.exceptions import ToolError
+from mcp_coder_utils.tool_wrapper import wrap_tool
+
 for spec in collector:
-    mcp.add_tool(spec.fn, name=spec.name, description=spec.description)
+    mcp.add_tool(
+        wrap_tool(spec.fn, error_class=ToolError, name=spec.name),
+        name=spec.name,
+        description=spec.description,
+    )
 
 # Non-MCP consumer
 for spec in collector:
