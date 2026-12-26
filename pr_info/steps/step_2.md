@@ -109,8 +109,9 @@ both apply (async tests run under `asyncio_mode = "auto"`).
 - Error message too long: message cut to `max_error_chars`, ends with the truncation marker.
 - Limits off: long text and long message unchanged.
 - Non-text result (e.g. a `dict`) with `limit_text` set: returned unchanged.
-- A one-line error list of 2,000 chars ("Available: a, b, …") with no `max_error_chars`
-  arrives complete.
+- A one-line error list of 2,000 chars ("Available: a, b, …") arrives complete, both
+  with no `max_error_chars` and with `max_error_chars=5_000` (parametrised): the
+  message is never line-capped.
 - Async cancelled: a tool awaiting an event, task cancelled → `CancelledError` raised,
   one record containing "cancelled".
 - Log privacy: parameter values and the exception message never appear in any record
