@@ -116,6 +116,11 @@ path = "mcp_coder_utils.tool_verify"
 depends_on = []
 
 [[modules]]
+path = "mcp_coder_utils.text_limit"
+# Bound text to line and character limits (bound_text). Stdlib only.
+depends_on = []
+
+[[modules]]
 path = "mcp_coder_utils.user_app_data"
 # Per-user application data directory resolution. No internal dependencies.
 depends_on = []
