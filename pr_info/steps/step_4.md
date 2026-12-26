@@ -13,14 +13,13 @@ step. One commit.
   installed indirectly through `mcp-workspace` and `mcp-tools-py`), with bounds:
   ```toml
   # Used only by tests/test_tool_wrapper_fastmcp.py; src/ must not import it.
-  # >=1.21.1: create_connected_server_and_client_session accepts FastMCP, and older
-  # FastMCP imports pydantic's private eval_type_backport, which current pydantic dropped.
+  # >=1.21.1: older FastMCP imports pydantic's private eval_type_backport, which
+  # current pydantic dropped.
   # <2: mcp 2.x moves mcp.server.fastmcp / mcp.server.fastmcp.exceptions.ToolError.
   "mcp>=1.21.1,<2",
   ```
-  The minimum matches mcp-workspace's. Before committing, check that
-  `create_connected_server_and_client_session` in `mcp==1.21.1` takes a `FastMCP`;
-  if not, raise the minimum to the first version that does and fix the comment.
+  The minimum and its reason match mcp-workspace's. The lowest-deps CI run
+  (Actions -> Python CI -> lowest-deps: true) verifies the lower bound.
 - New: `tests/test_tool_wrapper_fastmcp.py`
 
 `.importlinter` stays unchanged: `no_agent_frameworks` covers `mcp_coder_utils` only, so

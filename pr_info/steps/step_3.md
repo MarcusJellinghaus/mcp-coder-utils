@@ -48,6 +48,11 @@ Unchanged: the decorator returns the function's result or re-raises the exceptio
   unchanged; exactly one record from the decorator at WARNING for the failure; that record
   has `exc_info` unset (no traceback).
 - A subclass of `ToolFailure`: same.
+- Structlog branch: following the existing pattern in this file, patch
+  `mcp_coder_utils.log_utils.structlog` and add a `FileHandler` to the root logger so
+  `has_structured` is True; a decorated function raising `ToolFailure` → the mocked
+  `structlogger.warning` is called without `exc_info`, and `structlogger.error` is not
+  called.
 - Regression: a `RuntimeError` is still logged at ERROR with `exc_info` (only if no
   existing test already covers it).
 
