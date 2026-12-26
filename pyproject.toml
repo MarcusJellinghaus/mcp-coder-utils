@@ -49,6 +49,11 @@ test = [
     "pytest-asyncio",
     "pytest-xdist",
     "pytest-cov",
+    # Used only by tests/test_tool_wrapper_fastmcp.py; src/ must not import it.
+    # >=1.21.1: older FastMCP imports pydantic's private eval_type_backport, which
+    # current pydantic dropped.
+    # <2: mcp 2.x moves mcp.server.fastmcp / mcp.server.fastmcp.exceptions.ToolError.
+    "mcp>=1.21.1,<2",
 ]
 
 # Full development setup - combines all groups for local development
