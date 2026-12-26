@@ -1,5 +1,7 @@
 """Tests for `bound_text`."""
 
+import time
+
 import pytest
 
 from mcp_coder_utils.text_limit import bound_text
@@ -125,3 +127,16 @@ def test_shortened_line_with_hint_over_max_lines_stays_within() -> None:
     out = result.splitlines()
     assert len(out) <= 6
     assert out[-1] == "narrow it"
+
+
+def test_large_input_is_fast() -> None:
+    """100,000 lines of 200 chars: omitted chars are not recounted per dropped line."""
+    text = "\n".join("w" * 200 for _ in range(100_000))
+
+    start = time.perf_counter()
+    result = bound_text(text, 400, 24_000, line_chars=LINE_CHARS, hint="h")
+    elapsed = time.perf_counter() - start
+
+    assert len(result) <= 24_000
+    # About 0.1 s; recounting the omitted lines per dropped line took over 1 s.
+    assert elapsed < 1.0

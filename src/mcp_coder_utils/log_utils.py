@@ -487,30 +487,15 @@ def log_function_call(
 
             # A ToolFailure carries a message meant for the caller: an expected
             # outcome, logged in one WARNING line without traceback.
-            if isinstance(error, ToolFailure):
-                if has_structured:
-                    structlogger = structlog.get_logger(module_name)
-                    structlogger.warning(
-                        "Function failed",
-                        function=func_name,
-                        execution_time_ms=elapsed_ms,
-                        error_type=type(error).__name__,
-                        error_message=str(error),
-                        module=module_name,
-                        lineno=line_no,
-                    )
-                func_logger.warning(
-                    "%s FAILED: %s: %s (%sms)",
-                    func_name,
-                    type(error).__name__,
-                    str(error),
-                    elapsed_ms,
-                )
-                return
+            expected = isinstance(error, ToolFailure)
+            traceback_kwargs: dict[str, Any] = {} if expected else {"exc_info": True}
 
             if has_structured:
                 structlogger = structlog.get_logger(module_name)
-                structlogger.error(
+                log_structured = (
+                    structlogger.warning if expected else structlogger.error
+                )
+                log_structured(
                     "Function failed",
                     function=func_name,
                     execution_time_ms=elapsed_ms,
@@ -518,16 +503,17 @@ def log_function_call(
                     error_message=str(error),
                     module=module_name,
                     lineno=line_no,
-                    exc_info=True,
+                    **traceback_kwargs,
                 )
 
-            func_logger.error(
+            log_stdlib = func_logger.warning if expected else func_logger.error
+            log_stdlib(
                 "%s FAILED: %s: %s (%sms)",
                 func_name,
                 type(error).__name__,
                 str(error),
                 elapsed_ms,
-                exc_info=True,
+                **traceback_kwargs,
             )
 
         @wraps(fn)

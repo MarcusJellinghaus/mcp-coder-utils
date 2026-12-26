@@ -197,6 +197,42 @@ async def test_error_message_cut_to_max_error_chars(kind: str) -> None:
 
 
 @pytest.mark.parametrize("kind", KINDS)
+async def test_error_message_shorter_limit_than_marker(kind: str) -> None:
+    tool = wrap_tool(
+        _make_tool(kind, _raising(ToolFailure("z" * 1_000))),
+        error_class=FakeToolError,
+        max_error_chars=10,
+    )
+
+    with pytest.raises(FakeToolError) as info:
+        await _invoke(tool)
+
+    assert len(str(info.value)) <= 10
+
+
+@pytest.mark.parametrize("kind", KINDS)
+async def test_limit_text_failure_is_logged_not_succeeded(
+    kind: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    def broken_limit(_text: str) -> str:
+        raise RuntimeError("limit broke")
+
+    tool = wrap_tool(
+        _make_tool(kind, _returning("ok")),
+        error_class=FakeToolError,
+        limit_text=broken_limit,
+    )
+
+    with pytest.raises(RuntimeError):
+        await _invoke(tool)
+
+    records = _records(caplog)
+    assert len(records) == 1
+    assert records[0].levelno == logging.ERROR
+    assert "succeeded" not in records[0].getMessage()
+
+
+@pytest.mark.parametrize("kind", KINDS)
 async def test_limits_off_leave_text_and_message_unchanged(kind: str) -> None:
     long_text = "t" * 100_000
     text_tool = wrap_tool(

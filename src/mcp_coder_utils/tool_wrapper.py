@@ -35,12 +35,15 @@ def _cut_message(message: str, max_chars: int | None) -> str:
 
     Returns:
         `message` unchanged when `max_chars` is None or not exceeded, else
-        a prefix plus the marker, `max_chars` long in total.
+        a prefix plus the marker, `max_chars` long in total; a plain cut at
+        `max_chars` when the marker alone would not fit.
     """
     if max_chars is None or len(message) <= max_chars:
         return message
     suffix = f" [message truncated: {len(message)} chars]"
-    return message[: max(max_chars - len(suffix), 0)] + suffix
+    if len(suffix) >= max_chars:
+        return message[: max(max_chars, 0)]
+    return message[: max_chars - len(suffix)] + suffix
 
 
 def _elapsed_ms(start: float) -> int:
@@ -144,8 +147,8 @@ def wrap_tool(
             with _tool_call(
                 tool_name, error_class, expected, max_error_chars, log_traceback
             ):
-                result = await async_fn(*args, **kwargs)
-            return finish(result)
+                result = finish(await async_fn(*args, **kwargs))
+            return result
 
         return cast(Callable[P, R], async_wrapper)
 
@@ -154,7 +157,7 @@ def wrap_tool(
         with _tool_call(
             tool_name, error_class, expected, max_error_chars, log_traceback
         ):
-            result = fn(*args, **kwargs)
-        return cast(R, finish(result))
+            result = finish(fn(*args, **kwargs))
+        return cast(R, result)
 
     return wrapper
