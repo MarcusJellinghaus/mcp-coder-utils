@@ -121,6 +121,12 @@ path = "mcp_coder_utils.text_limit"
 depends_on = []
 
 [[modules]]
+path = "mcp_coder_utils.tool_wrapper"
+# ToolFailure and wrap_tool for MCP servers; no mcp import, the server passes
+# its error class. Stdlib only.
+depends_on = []
+
+[[modules]]
 path = "mcp_coder_utils.user_app_data"
 # Per-user application data directory resolution. No internal dependencies.
 depends_on = []
