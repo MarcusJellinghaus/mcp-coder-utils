@@ -60,9 +60,11 @@ src/mcp_coder_utils/
     subprocess_helpers.py
     subprocess_runner.py
     subprocess_streaming.py
+    text_limit.py
     tool_provider.py
     tool_spec.py
     tool_verify.py
+    tool_wrapper.py
     toolkit.py
     toolkit_contract.py
     user_app_data.py
