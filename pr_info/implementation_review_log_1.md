@@ -25,3 +25,20 @@ applied
 applied
 applied
 applied
+
+## Round 2 — 2026-12-26
+
+**Findings**:
+
+`tests/test_text_limit.py:142` — low — The timing check `elapsed < 1.0` uses wall-clock time on shared Windows Jenkins agents under `-n auto`, so it can fail at random when the agent is busy. The test already reports about 0.1 s against over 1 s for the old cost, so a looser bound (e.g. 3–5 s) still catches the old per-line recount.
+
+**Decisions**:
+
+tasks
+
+- In tests/test_text_limit.py (~line 142), loosen the large-input timing bound from `elapsed < 1.0` to a few seconds (e.g. `< 5.0`), so a busy Windows agent under `-n auto` doesn't fail the test at random. The bound must still fail for the old per-line omitted-char recount: confirm that the old algorithm takes well over the new bound on this input. If it doesn't, increase the input size until it clearly does, keeping the new code's runtime far below the bound.
+
+**Changes**:
+
+applied
+applied
