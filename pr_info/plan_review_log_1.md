@@ -19,3 +19,23 @@ tasks
 applied
 applied — minimum 1.21.1 taken from mcp-workspace's pin, not confirmed as the first version whose create_connected_server_and_client_session accepts FastMCP; the step tells the implementer to check it in 1.21.1 and raise the minimum if needed
 applied
+
+## Round 2 — 2026-12-26
+
+**Findings**:
+
+pr_info/steps/step_3.md:45 — medium — The step changes the structlog branch of `_log_call_error` (ToolFailure goes to `structlogger.warning` without `exc_info`), but no TESTS item covers it. Every planned test uses only `caplog`, so `has_structured` is False and that branch never runs. Add one test that uses the existing pattern in this file (patch `mcp_coder_utils.log_utils.structlog` and add a `FileHandler`) and asserts that `warning` is called without `exc_info` and `error` is not called.
+pr_info/steps/step_4.md:16 — medium — The planned comment says `create_connected_server_and_client_session` accepts `FastMCP` from 1.21.1 on, and lines 21–23 tell the implementer to check this in `mcp==1.21.1` before committing. Only the installed `mcp` can be inspected, so a headless implementer cannot do that check and may stall or commit an unverified claim. Base the minimum only on mcp-workspace's verified reason (the pydantic `eval_type_backport` break), drop the unverified claim, and leave the check to the lowest-deps CI run.
+
+**Decisions**:
+
+tasks
+
+- In pr_info/steps/step_3.md (around line 45), add a TESTS item for the structlog branch of `_log_call_error`. Follow the existing pattern in that test file: patch `mcp_coder_utils.log_utils.structlog` and add a `FileHandler` so `has_structured` is True. Raise a `ToolFailure` and assert that `structlogger.warning` is called without `exc_info` and `structlogger.error` is not called.
+- In pr_info/steps/step_4.md (lines 16–23), remove the unverified claim that `create_connected_server_and_client_session` accepts `FastMCP` from 1.21.1 on. Also remove the instruction to inspect `mcp==1.21.1` before committing. Justify the minimum `mcp` version only with mcp-workspace's verified reason (the pydantic `eval_type_backport` break), and say that the lowest-deps CI run verifies the lower bound.
+
+**Changes**:
+
+applied
+applied
+applied
