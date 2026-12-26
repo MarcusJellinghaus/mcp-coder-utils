@@ -37,3 +37,7 @@ ToolsetProvider.connect  # noqa
 from tests.test_fs_path_security import identity_resolve
 identity_resolve  # noqa
 
+# Autouse fixture, applied by pytest to every test in the module
+from tests.test_tool_wrapper import _capture_info
+_capture_info  # noqa
+
